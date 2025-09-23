@@ -1,6 +1,6 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
-from tools import tools
+from .tools import tools
 
 load_dotenv()
 

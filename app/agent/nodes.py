@@ -1,7 +1,7 @@
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AIMessage, ToolMessage
-from llm import llm
-from prompts import PERSONA_PROMPT
-from state import StateSchema, SummarySchema
+from .llm import llm
+from .prompts import PERSONA_PROMPT
+from .state import StateSchema, SummarySchema
 
 def chat_node(state: StateSchema) -> StateSchema:
   '''
@@ -77,10 +77,12 @@ def should_continue(state: StateSchema) -> str:
   Should continue until all necessary information is collected or in case of an emergency.
   '''
 
+  messages = state.get('messages', [])
   summary = state['summary']
 
   # Checa se há uma emergência
   if summary.get('emergency') == True:
+    print("🚨 Emergência detectada! Finalizando...")
     return 'no' # Para a conversa
 
   required_fields = ['name', 'main_problem', 'symptoms', 'frequency', 'duration', 'intensity', 'history', 'taken_actions']
@@ -91,4 +93,11 @@ def should_continue(state: StateSchema) -> str:
   if len(collected_fields) >= len(required_fields):
     return 'no' # Se todos os campos necessários foram coletados, para a conversa
 
-  return 'yes' # Continue a conversa
+  if messages:
+    last_message = messages[-1]
+    if hasattr(last_message, 'tool_calls') and last_message.tool_calls:
+      print("🔧 Tool calls detectados, indo para o nó de tools...")
+      return 'yes'  # Vai para o nó de tools
+
+  print('Aguardar a próxima interação do usuário...')
+  return 'no' # Para a conversa

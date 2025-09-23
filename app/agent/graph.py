@@ -1,8 +1,8 @@
 from langgraph.graph import StateGraph, START, END
 from langchain_core.messages import HumanMessage
 from langgraph.prebuilt import ToolNode
-from tools import tools
-from nodes import chat_node, StateSchema, should_continue
+from .tools import tools
+from .nodes import chat_node, StateSchema, should_continue
 
 graph = StateGraph(StateSchema)
 
@@ -24,16 +24,3 @@ graph.add_conditional_edges(
 graph.add_edge('tools', 'chat')
 
 agent = graph.compile()
-
-conversation_history = []
-
-def print_stream(stream):
-  for s in stream:
-    message = s['messages'][-1]
-    if isinstance(message, tuple):
-      print(message)
-    else:
-      message.pretty_print()
-
-inputs = {'messages': [('user', 'Não consigo respirar.')]}
-print_stream(agent.stream(inputs, stream_mode='values'))
